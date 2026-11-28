@@ -250,7 +250,7 @@ public final class InputLogic {
 
     /** Lazily opens the native decoder on first enable. */
     public void setPinyinMode(final boolean enabled) {
-        if (enabled && !mPinyinDecoder.isInited()) {
+        if (enabled) {
             mPinyinDecoder.open(mLatinIME);
         }
         if (mIsPinyinMode != enabled) {

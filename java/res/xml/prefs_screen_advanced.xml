@@ -63,6 +63,16 @@
         android:title="@string/swipe_down_for_digits"
         android:summary="@string/swipe_down_for_digits_summary"
         android:defaultValue="false" />
+    <ListPreference
+        android:key="pref_pinyin_script"
+        android:title="@string/pinyin_script"
+        android:entries="@array/pinyin_script_names"
+        android:entryValues="@array/pinyin_script_values"
+        android:defaultValue="hans"
+        android:summary="%s" />
+    <Preference
+        android:key="pref_pinyin_download"
+        android:title="@string/pinyin_model_download" />
     <com.android.inputmethod.latin.settings.SeekBarDialogPreference
         android:key="pref_keyboard_height_scale"
         android:title="@string/prefs_keyboard_height_scale"

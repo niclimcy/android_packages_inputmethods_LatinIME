@@ -582,4 +582,21 @@ Tip: You can download and remove dictionaries by going to &lt;b>Languages&#160;&
          This resource is copied from packages/apps/Settings/res/values/strings.xml -->
     <!-- This resource is corresponding to msgid="5433275485499039199" -->
     <string name="user_dict_fast_scroll_alphabet">\u0020ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
+
+    <!-- Setting title: download or update the Chinese (Pinyin) input data [CHAR LIMIT=40] -->
+    <string name="pinyin_model_download">Download Chinese input data</string>
+    <!-- Summary while a download is running [CHAR LIMIT=50] -->
+    <string name="pinyin_model_downloading">Downloading…</string>
+    <!-- Summary when the data was installed [CHAR LIMIT=50] -->
+    <string name="pinyin_model_installed">Chinese input data installed</string>
+    <!-- Summary when the data is current [CHAR LIMIT=50] -->
+    <string name="pinyin_model_up_to_date">Chinese input data is up to date</string>
+    <!-- Summary when the download failed [CHAR LIMIT=60] -->
+    <string name="pinyin_model_failed">Download failed. Check your connection and try again</string>
+    <!-- Summary when nothing is installed yet [CHAR LIMIT=60] -->
+    <string name="pinyin_model_missing">Required for Pinyin input. Not installed</string>
+    <!-- Setting title: Chinese script used for Pinyin input [CHAR LIMIT=30] -->
+    <string name="pinyin_script">Pinyin output script</string>
+    <string name="pinyin_script_simplified">Simplified Chinese</string>
+    <string name="pinyin_script_traditional">Traditional Chinese</string>
 </resources>

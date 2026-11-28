@@ -28,6 +28,7 @@ import com.android.inputmethod.latin.AudioAndHapticFeedbackManager;
 import com.android.inputmethod.latin.R;
 import com.android.inputmethod.latin.SystemBroadcastReceiver;
 import com.android.inputmethod.latin.define.ProductionFlags;
+import com.android.inputmethod.pinyin.PinyinModelManager;
 
 import java.util.Locale;
 
@@ -44,6 +45,7 @@ import java.util.Locale;
  */
 public final class AdvancedSettingsFragment extends SubScreenFragment {
     public static final String PREF_KEYBOARD_HEIGHT_SCALE = "pref_keyboard_height_scale";
+    private static final String PREF_PINYIN_DOWNLOAD = "pref_pinyin_download";
     @Override
     public void onCreate(final Bundle icicle) {
         super.onCreate(icicle);
@@ -97,6 +99,7 @@ public final class AdvancedSettingsFragment extends SubScreenFragment {
         setupKeyboardHeight(
                 Settings.PREF_KEYBOARD_HEIGHT_SCALE, SettingsValues.DEFAULT_SIZE_SCALE);
         refreshEnablingsOfKeypressSoundAndVibrationSettings();
+        setupPinyinModelDownload();
     }
 
     @Override
@@ -117,6 +120,48 @@ public final class AdvancedSettingsFragment extends SubScreenFragment {
         }
         updateListPreferenceSummaryToCurrentValue(Settings.PREF_KEY_PREVIEW_POPUP_DISMISS_DELAY);
         refreshEnablingsOfKeypressSoundAndVibrationSettings();
+        if (key.equals(PinyinModelManager.PREF_SCRIPT)) {
+            refreshPinyinModelSummary();
+        }
+    }
+
+    private void setupPinyinModelDownload() {
+        final Preference download = findPreference(PREF_PINYIN_DOWNLOAD);
+        if (download == null) {
+            return;
+        }
+        refreshPinyinModelSummary();
+        download.setOnPreferenceClickListener(pref -> {
+            pref.setEnabled(false);
+            pref.setSummary(R.string.pinyin_model_downloading);
+            final Context context = getActivity();
+            PinyinModelManager.installOrUpdate(context, PinyinModelManager.getScript(context),
+                    result -> {
+                        pref.setEnabled(true);
+                        switch (result) {
+                            case INSTALLED:
+                                pref.setSummary(R.string.pinyin_model_installed);
+                                break;
+                            case UP_TO_DATE:
+                                pref.setSummary(R.string.pinyin_model_up_to_date);
+                                break;
+                            default:
+                                pref.setSummary(R.string.pinyin_model_failed);
+                        }
+                    });
+            return true;
+        });
+    }
+
+    private void refreshPinyinModelSummary() {
+        final Preference download = findPreference(PREF_PINYIN_DOWNLOAD);
+        final Context context = getActivity();
+        if (download == null || context == null) {
+            return;
+        }
+        download.setSummary(PinyinModelManager.isInstalled(context,
+                PinyinModelManager.getScript(context))
+                ? R.string.pinyin_model_installed : R.string.pinyin_model_missing);
     }
 
     private void refreshEnablingsOfKeypressSoundAndVibrationSettings() {

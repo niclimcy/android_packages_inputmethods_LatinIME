@@ -22,6 +22,8 @@
     <uses-sdk android:minSdkVersion="30"
          android:targetSdkVersion="34"/>
 
+    <!-- Only used to download Pinyin language models, on explicit user request -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION"/>
     <uses-permission android:name="android.permission.GET_ACCOUNTS"/>
