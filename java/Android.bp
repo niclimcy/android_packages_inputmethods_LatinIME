@@ -38,7 +38,10 @@ android_app {
 
     certificate: "shared",
 
-    jni_libs: ["libjni_latinime"],
+    jni_libs: [
+        "libjni_latinime",
+        "libjni_pinyinime",
+    ],
 
     static_libs: [
         "android-common",
@@ -55,7 +58,9 @@ android_app {
     ],
 
     // Do not compress dictionary files to mmap dict data runtime
-    aaptflags: ["-0 .dict"],
+    aaptflags: [
+        "-0 .dict",
+    ],
 
     // Include all the resources regardless of system supported locales
     aapt_include_all_resources: true,
