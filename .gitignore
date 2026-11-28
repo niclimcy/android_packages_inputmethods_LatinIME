@@ -5,3 +5,7 @@
 LatinIME.iml
 build/
 local.properties
+
+# Pinyin model tools
+__pycache__
+.venv
