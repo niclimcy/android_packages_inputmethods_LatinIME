@@ -60,4 +60,11 @@ public interface InputMethodSettingsInterface {
      * @param drawable The drawable of an optional icon for the preference.
      */
     public void setSubtypeEnablerIcon(Drawable drawable);
+
+    /**
+     * Opens the given in-app fragment from the subtype enabler instead of the
+     * system subtype settings.
+     * @param fragmentClassName the fragment's fully qualified class name
+     */
+    public void setSubtypeEnablerFragment(String fragmentClassName);
 }

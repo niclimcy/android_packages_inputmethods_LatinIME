@@ -90,6 +90,14 @@ public abstract class InputMethodSettingsFragment extends CustomPreferenceFragme
      * {@inheritDoc}
      */
     @Override
+    public void setSubtypeEnablerFragment(String fragmentClassName) {
+        mSettings.setSubtypeEnablerFragment(fragmentClassName);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     public void onResume() {
         super.onResume();
         mSettings.updateSubtypeEnabler();

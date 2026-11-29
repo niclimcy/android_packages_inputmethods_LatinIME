@@ -49,6 +49,10 @@ public final class SettingsFragment extends InputMethodSettingsFragment {
         setInputMethodSettingsCategoryTitle(R.string.language_selection_title);
         setSubtypeEnablerTitle(R.string.select_language);
         setSubtypeEnablerIcon(R.drawable.ic_settings_languages);
+        // Managing our own subtypes needs API 34; older releases keep the system picker.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            setSubtypeEnablerFragment(LanguagesSettingsFragment.class.getName());
+        }
         addPreferencesFromResource(R.xml.prefs);
         final PreferenceScreen preferenceScreen = getPreferenceScreen();
         preferenceScreen.setTitle(

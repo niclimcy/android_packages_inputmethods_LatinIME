@@ -152,6 +152,18 @@ import java.util.List;
         updateSubtypeEnabler();
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setSubtypeEnablerFragment(final String fragmentClassName) {
+        if (mSubtypeEnablerPreference == null) {
+            return;
+        }
+        mSubtypeEnablerPreference.setIntent(null);
+        mSubtypeEnablerPreference.setFragment(fragmentClassName);
+    }
+
     public void updateSubtypeEnabler() {
         final Preference pref = mSubtypeEnablerPreference;
         if (pref == null) {

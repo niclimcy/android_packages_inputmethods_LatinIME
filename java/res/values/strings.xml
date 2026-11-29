@@ -572,4 +572,24 @@ Tip: You can download and remove dictionaries by going to &lt;b>Languages&#160;&
          This resource is copied from packages/apps/Settings/res/values/strings.xml -->
     <!-- This resource is corresponding to msgid="5433275485499039199" -->
     <string name="user_dict_fast_scroll_alphabet">\u0020ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
+    <!-- Shown on the keyboard language list while this keyboard is turned off in system settings [CHAR LIMIT=40] -->
+    <string name="languages_ime_disabled">This keyboard is turned off</string>
+    <!-- Summary of languages_ime_disabled; tapping it opens the system keyboard settings [CHAR LIMIT=80] -->
+    <string name="languages_ime_disabled_summary">Turn it on in system settings to add languages</string>
+    <!-- Header above the list of keyboard languages and their layouts [CHAR LIMIT=40] -->
+    <string name="languages_header">Keyboard languages &amp; layouts</string>
+    <!-- Entry at the end of the keyboard language list that opens the list of languages to add [CHAR LIMIT=30] -->
+    <string name="languages_add_keyboard">Add keyboard</string>
+    <!-- Hint of the search box on the list of keyboard languages to add [CHAR LIMIT=30] -->
+    <string name="languages_search">Search languages</string>
+    <!-- Toolbar action that starts selecting keyboard languages to remove [CHAR LIMIT=20] -->
+    <string name="languages_edit">Edit</string>
+    <!-- Toolbar action that removes the selected keyboard languages [CHAR LIMIT=20] -->
+    <string name="languages_remove">Remove</string>
+    <!-- Toolbar action that adds a keyboard language with the layouts picked for it [CHAR LIMIT=20] -->
+    <string name="languages_done">Done</string>
+    <!-- Toast when the user unticks the only layout of a keyboard language [CHAR LIMIT=50] -->
+    <string name="languages_keep_one_layout">Keep at least one layout</string>
+    <!-- Toast when the user tries to remove the only keyboard language [CHAR LIMIT=50] -->
+    <string name="languages_keep_one">Keep at least one language on</string>
 </resources>
