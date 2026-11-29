@@ -29,13 +29,17 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
 
 import com.android.inputmethod.latin.R;
+import com.android.inputmethod.pinyin.PinyinModelManager;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Picks a language to add. One with several layouts goes on to pick them.
+ * Picks a language to add. One with several layouts goes on to pick them; one
+ * that needs downloaded data (Pinyin) asks to download it first, and is added
+ * only if the user agrees.
  */
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 public final class AddLanguageFragment extends CustomPreferenceFragment {
@@ -100,8 +104,24 @@ public final class AddLanguageFragment extends CustomPreferenceFragment {
     }
 
     private void add(final String language, final KeyboardLanguages.Layout layout) {
-        mLanguages.setLayouts(Collections.singletonMap(language,
-                Collections.singleton(layout.mId)));
-        getParentFragmentManager().popBackStack();
+        final Context context = requireContext();
+        final String script = layout.mPinyinScript;
+        if (script == null || PinyinModelManager.isInstalled(context, script)) {
+            mLanguages.setLayouts(Collections.singletonMap(language,
+                    Collections.singleton(layout.mId)));
+            getParentFragmentManager().popBackStack();
+            return;
+        }
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(getString(R.string.pinyin_model_prompt_title, layout.mFullName))
+                .setMessage(R.string.pinyin_model_prompt_message)
+                .setPositiveButton(R.string.pinyin_model_prompt_download, (dialog, which) -> {
+                    PinyinModelManager.installOrUpdate(context, script);
+                    mLanguages.setLayouts(Collections.singletonMap(language,
+                            Collections.singleton(layout.mId)));
+                    getParentFragmentManager().popBackStack();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 }

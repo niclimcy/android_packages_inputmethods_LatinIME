@@ -27,8 +27,10 @@ import androidx.preference.PreferenceManager;
 
 import com.android.inputmethod.latin.R;
 import com.android.inputmethod.latin.RichInputMethodManager;
+import com.android.inputmethod.latin.common.LocaleUtils;
 import com.android.inputmethod.latin.utils.AdditionalSubtypeUtils;
 import com.android.inputmethod.latin.utils.SubtypeLocaleUtils;
+import com.android.inputmethod.pinyin.PinyinModelManager;
 
 import java.text.Collator;
 import java.util.ArrayList;
@@ -42,29 +44,39 @@ import java.util.Set;
 
 /**
  * The keyboard languages the Languages screens add and remove. A language is a
- * subtype locale. Its layouts are its built-in subtypes plus, for a language
- * that types Latin letters, the predefined layouts, created as additional
- * subtypes (the ones "Custom input styles" makes) when first added.
+ * subtype locale, except that Chinese is one language whose scripts (zh_CN,
+ * zh_TW) are its layouts. A language's layouts are its built-in subtypes plus,
+ * for a language that types Latin letters, the predefined layouts, created as
+ * additional subtypes (the ones "Custom input styles" makes) when first added.
  */
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 final class KeyboardLanguages {
+    private static final String CHINESE = "zh";
+
     static final class Layout {
         /** Unique across languages: locale and keyboard layout set. */
         final String mId;
         final String mLocale;
         final String mLayoutSet;
-        /** The name within its language, e.g. "Dvorak" or "Compact". */
+        /** The name within its language, e.g. "Dvorak" or "Simplified". */
         final String mName;
+        /** The name on its own, e.g. "Chinese (Simplified)". */
+        final String mFullName;
+        /** The Pinyin model it needs, or null. */
+        final String mPinyinScript;
         // Null until a predefined layout is first added.
         final InputMethodSubtype mSubtype;
         final boolean mEnabled;
 
         Layout(final String locale, final String layoutSet, final String name,
-                final InputMethodSubtype subtype, final boolean enabled) {
+                final String fullName, final InputMethodSubtype subtype, final boolean enabled) {
             mId = locale + ":" + layoutSet;
             mLocale = locale;
             mLayoutSet = layoutSet;
             mName = name;
+            mFullName = fullName;
+            mPinyinScript = PinyinModelManager.getScript(
+                    LocaleUtils.constructLocaleFromString(locale));
             mSubtype = subtype;
             mEnabled = enabled;
         }
@@ -122,19 +134,25 @@ final class KeyboardLanguages {
         return false;
     }
 
+    private static String getLanguage(final InputMethodSubtype subtype) {
+        final String locale = subtype.getLocale();
+        return LocaleUtils.constructLocaleFromString(locale).getLanguage().equals(CHINESE)
+                ? CHINESE : locale;
+    }
+
     /** The first built-in subtype of each language, which names it. */
     private Map<String, InputMethodSubtype> getBaseSubtypes() {
         final Map<String, InputMethodSubtype> base = new LinkedHashMap<>();
         for (final InputMethodSubtype subtype : getSubtypes()) {
             if (!AdditionalSubtypeUtils.isAdditionalSubtype(subtype)) {
-                base.putIfAbsent(subtype.getLocale(), subtype);
+                base.putIfAbsent(getLanguage(subtype), subtype);
             }
         }
         return base;
     }
 
     String getLanguageName(final String language) {
-        if (SubtypeLocaleUtils.NO_LANGUAGE.equals(language)) {
+        if (SubtypeLocaleUtils.NO_LANGUAGE.equals(language) || CHINESE.equals(language)) {
             return SubtypeLocaleUtils.getSubtypeLocaleDisplayNameInSystemLocale(language);
         }
         // The subtype label, not the locale's name: "English (US)" rather than
@@ -149,7 +167,7 @@ final class KeyboardLanguages {
         final Set<Integer> enabled = getEnabledIds();
         for (final InputMethodSubtype subtype : getSubtypes()) {
             if (enabled.contains(subtype.hashCode())) {
-                addedLanguages.add(subtype.getLocale());
+                addedLanguages.add(getLanguage(subtype));
             }
         }
         final List<String> languages = new ArrayList<>();
@@ -172,22 +190,24 @@ final class KeyboardLanguages {
         final Map<String, Layout> layouts = new LinkedHashMap<>();
         boolean asciiCapable = false;
         for (final InputMethodSubtype subtype : getSubtypes()) {
-            if (!subtype.getLocale().equals(language)) {
+            if (!getLanguage(subtype).equals(language)) {
                 continue;
             }
             asciiCapable |= subtype.isAsciiCapable();
             final String fullName = SubtypeLocaleUtils.getSubtypeDisplayNameInSystemLocale(subtype);
             final Layout layout = new Layout(subtype.getLocale(),
                     SubtypeLocaleUtils.getKeyboardLayoutSetName(subtype),
-                    getLayoutName(subtype, fullName, languageName), subtype,
+                    getLayoutName(subtype, fullName, languageName), fullName, subtype,
                     enabled.contains(subtype.hashCode()));
             layouts.putIfAbsent(layout.mId, layout);
         }
+        // Chinese is not ASCII capable, so a language reaching here is one locale.
         if (asciiCapable) {
             for (final String layoutSet
                     : mContext.getResources().getStringArray(R.array.predefined_layouts)) {
                 final String name = SubtypeLocaleUtils.getKeyboardLayoutSetDisplayName(layoutSet);
-                final Layout layout = new Layout(language, layoutSet, name, null, false);
+                final Layout layout = new Layout(language, layoutSet, name,
+                        languageName + " (" + name + ")", null, false);
                 layouts.putIfAbsent(layout.mId, layout);
             }
         }
@@ -196,7 +216,8 @@ final class KeyboardLanguages {
 
     private static String getLayoutName(final InputMethodSubtype subtype, final String fullName,
             final String languageName) {
-        // A language's own layout is named by its label: "Hindi (Compact)" -> "Compact".
+        // A language's own layout is named by its label: "Hindi (Compact)" -> "Compact",
+        // "Chinese (Simplified)" -> "Simplified".
         final String prefix = languageName + " (";
         if (fullName.startsWith(prefix) && fullName.endsWith(")")) {
             return fullName.substring(prefix.length(), fullName.length() - 1);
@@ -218,11 +239,13 @@ final class KeyboardLanguages {
 
     /**
      * Turns on exactly the given layouts ({@link Layout#mId}) of each given
-     * language; an empty set removes the language. False, changing nothing, if
-     * no language would be left or this keyboard is turned off.
+     * language; an empty set removes the language. Deletes Pinyin data no
+     * added layout uses. False, changing nothing, if no language would be left
+     * or this keyboard is turned off.
      */
     boolean setLayouts(final Map<String, Set<String>> layoutsByLanguage) {
-        // The system would drop the change.
+        // The system would drop the change, and the data of the layouts it
+        // failed to add would then look unused and be deleted.
         if (!isImeEnabled()) {
             return false;
         }
@@ -230,9 +253,13 @@ final class KeyboardLanguages {
         final List<InputMethodSubtype> additional =
                 new ArrayList<>(Arrays.asList(mRichImm.getAdditionalSubtypes()));
         boolean additionalChanged = false;
+        final Set<String> touchedScripts = new LinkedHashSet<>();
         for (final Map.Entry<String, Set<String>> entry : layoutsByLanguage.entrySet()) {
             for (final Layout layout : getLayouts(entry.getKey())) {
                 final boolean wanted = entry.getValue().contains(layout.mId);
+                if (layout.mPinyinScript != null) {
+                    touchedScripts.add(layout.mPinyinScript);
+                }
                 InputMethodSubtype subtype = layout.mSubtype;
                 if (subtype == null) {
                     if (!wanted) {
@@ -271,6 +298,20 @@ final class KeyboardLanguages {
                 ids.stream().mapToInt(Integer::intValue).toArray());
         // Settings shares the keyboard's process, so its cached list is now stale.
         mRichImm.refreshSubtypeCaches();
+
+        for (final String language : getLanguages(true)) {
+            for (final Layout layout : getLayouts(language)) {
+                if (layout.mEnabled) {
+                    touchedScripts.remove(layout.mPinyinScript);
+                }
+            }
+        }
+        for (final String script : touchedScripts) {
+            if (PinyinModelManager.isInstalled(mContext, script)
+                    || PinyinModelManager.isDownloading(script)) {
+                PinyinModelManager.delete(mContext, script);
+            }
+        }
         return true;
     }
 }

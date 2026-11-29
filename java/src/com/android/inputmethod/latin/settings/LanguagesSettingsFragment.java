@@ -34,10 +34,12 @@ import androidx.preference.PreferenceScreen;
 import androidx.preference.PreferenceViewHolder;
 
 import com.android.inputmethod.latin.R;
+import com.android.inputmethod.pinyin.PinyinModelManager;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -45,10 +47,12 @@ import java.util.Set;
  * The languages this keyboard types in, each with its added layouts, and an
  * "Add keyboard" entry, in place of the system subtype picker. Tapping a
  * language with several layouts picks them; edit mode selects languages to
- * remove.
+ * remove. A language that needs downloaded data (Pinyin) shows its download
+ * state, and tapping it downloads, updates or retries as the state says.
  */
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-public final class LanguagesSettingsFragment extends CustomPreferenceFragment {
+public final class LanguagesSettingsFragment extends CustomPreferenceFragment
+        implements PinyinModelManager.Listener {
     private static final String STATE_EDITING = "editing";
     private static final String STATE_CHECKED = "checked";
 
@@ -87,6 +91,30 @@ public final class LanguagesSettingsFragment extends CustomPreferenceFragment {
     @Override
     public void onResume() {
         super.onResume();
+        PinyinModelManager.addListener(this);
+        rebuild();
+        final Set<String> installed = new HashSet<>();
+        for (final String language : mLanguages.getLanguages(true)) {
+            for (final KeyboardLanguages.Layout layout : mLanguages.getLayouts(language)) {
+                if (layout.mEnabled && layout.mPinyinScript != null
+                        && PinyinModelManager.isInstalled(requireContext(), layout.mPinyinScript)) {
+                    installed.add(layout.mPinyinScript);
+                }
+            }
+        }
+        if (!installed.isEmpty()) {
+            PinyinModelManager.checkForUpdates(requireContext(), installed);
+        }
+    }
+
+    @Override
+    public void onPause() {
+        PinyinModelManager.removeListener(this);
+        super.onPause();
+    }
+
+    @Override
+    public void onStateChanged() {
         rebuild();
     }
 
@@ -159,6 +187,21 @@ public final class LanguagesSettingsFragment extends CustomPreferenceFragment {
         header.setTitle(R.string.languages_header);
         screen.addPreference(header);
         for (final String language : mLanguages.getLanguages(true)) {
+            final List<KeyboardLanguages.Layout> layouts = mLanguages.getLayouts(language);
+            // The first added layout whose data needs attention speaks for the language.
+            String script = null;
+            CharSequence status = null;
+            for (final KeyboardLanguages.Layout layout : layouts) {
+                if (layout.mEnabled && layout.mPinyinScript != null) {
+                    status = LanguageLayoutsFragment.getPinyinStatus(context,
+                            layout.mPinyinScript);
+                    if (status != null) {
+                        script = layout.mPinyinScript;
+                        break;
+                    }
+                }
+            }
+            final String pendingScript = script;
             final Preference pref;
             if (mEditing) {
                 final CheckBoxPreference check = new CheckBoxPreference(context);
@@ -177,15 +220,20 @@ public final class LanguagesSettingsFragment extends CustomPreferenceFragment {
                 pref = check;
             } else {
                 pref = new Preference(context);
-                if (mLanguages.getLayouts(language).size() > 1) {
+                if (layouts.size() > 1) {
                     pref.setFragment(LanguageLayoutsFragment.class.getName());
                     pref.getExtras().putString(LanguageLayoutsFragment.ARG_LANGUAGE, language);
+                } else if (status != null && !PinyinModelManager.isDownloading(script)) {
+                    pref.setOnPreferenceClickListener(p -> {
+                        PinyinModelManager.installOrUpdate(context, pendingScript);
+                        return true;
+                    });
                 } else {
                     pref.setSelectable(false);
                 }
             }
             pref.setTitle(mLanguages.getLanguageName(language));
-            pref.setSummary(mLanguages.getEnabledLayoutNames(language));
+            pref.setSummary(status != null ? status : mLanguages.getEnabledLayoutNames(language));
             pref.setPersistent(false);
             screen.addPreference(pref);
         }

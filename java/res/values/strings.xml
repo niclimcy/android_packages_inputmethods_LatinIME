@@ -235,6 +235,8 @@
     <string name="subtype_en_US">English (US)</string>
     <!-- Description for Simplified Chinese (Pinyin) keyboard subtype [CHAR LIMIT=25] -->
     <string name="subtype_zh_CN">Chinese (Simplified)</string>
+    <!-- Description for Traditional Chinese (Pinyin) keyboard subtype [CHAR LIMIT=25] -->
+    <string name="subtype_zh_TW">Chinese (Traditional)</string>
     <!-- Description for Spanish (US) keyboard subtype [CHAR LIMIT=25]
          (US) should be an abbreviation of United States to fit in the CHAR LIMIT. -->
     <string name="subtype_es_US">Spanish (US)</string>
@@ -574,6 +576,7 @@ Tip: You can download and remove dictionaries by going to &lt;b>Languages&#160;&
          This resource is copied from packages/apps/Settings/res/values/strings.xml -->
     <!-- This resource is corresponding to msgid="5433275485499039199" -->
     <string name="user_dict_fast_scroll_alphabet">\u0020ABCDEFGHIJKLMNOPQRSTUVWXYZ</string>
+
     <!-- Shown on the keyboard language list while this keyboard is turned off in system settings [CHAR LIMIT=40] -->
     <string name="languages_ime_disabled">This keyboard is turned off</string>
     <!-- Summary of languages_ime_disabled; tapping it opens the system keyboard settings [CHAR LIMIT=80] -->
@@ -588,10 +591,26 @@ Tip: You can download and remove dictionaries by going to &lt;b>Languages&#160;&
     <string name="languages_edit">Edit</string>
     <!-- Toolbar action that removes the selected keyboard languages [CHAR LIMIT=20] -->
     <string name="languages_remove">Remove</string>
+    <!-- Heading above the download state of a keyboard language's input data [CHAR LIMIT=30] -->
+    <string name="languages_data">Language data</string>
     <!-- Toolbar action that adds a keyboard language with the layouts picked for it [CHAR LIMIT=20] -->
     <string name="languages_done">Done</string>
     <!-- Toast when the user unticks the only layout of a keyboard language [CHAR LIMIT=50] -->
     <string name="languages_keep_one_layout">Keep at least one layout</string>
     <!-- Toast when the user tries to remove the only keyboard language [CHAR LIMIT=50] -->
     <string name="languages_keep_one">Keep at least one language on</string>
+    <!-- Summary of a Chinese language in the language list while its input data downloads [CHAR LIMIT=50] -->
+    <string name="pinyin_model_downloading">Downloading input data…</string>
+    <!-- Summary of an enabled Chinese language whose input data download failed [CHAR LIMIT=50] -->
+    <string name="pinyin_model_failed">Download failed. Tap to try again</string>
+    <!-- Summary of an enabled Chinese language whose input data is not installed yet [CHAR LIMIT=50] -->
+    <string name="pinyin_model_missing">Input data not downloaded. Tap to download</string>
+    <!-- Summary of an enabled Chinese language when newer input data is available [CHAR LIMIT=50] -->
+    <string name="pinyin_model_update_available">Update available. Tap to update</string>
+    <!-- Title of the dialog shown when turning on a Chinese language whose input data is not installed. %s is the language, e.g. "Chinese (Simplified)" [CHAR LIMIT=50] -->
+    <string name="pinyin_model_prompt_title">Download <xliff:g id="LANGUAGE" example="Chinese (Simplified)">%s</xliff:g>?</string>
+    <!-- Message of the dialog offering to download input data for a Chinese language [CHAR LIMIT=NONE] -->
+    <string name="pinyin_model_prompt_message">Pinyin input requires additional language data.</string>
+    <!-- Button that downloads Chinese input data [CHAR LIMIT=20] -->
+    <string name="pinyin_model_prompt_download">Download</string>
 </resources>
