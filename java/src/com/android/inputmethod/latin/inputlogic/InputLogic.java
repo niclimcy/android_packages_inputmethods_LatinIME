@@ -248,10 +248,14 @@ public final class InputLogic {
         mPinyinDecoder.close();
     }
 
-    /** Lazily opens the native decoder on first enable. */
-    public void setPinyinMode(final boolean enabled) {
-        if (enabled && !mPinyinDecoder.isInited()) {
-            mPinyinDecoder.open(mLatinIME);
+    /**
+     * Enables Pinyin input for {@code script} (a PinyinModelManager script),
+     * or disables it when null. Lazily opens the native decoder.
+     */
+    public void setPinyinScript(final String script) {
+        final boolean enabled = script != null;
+        if (enabled) {
+            mPinyinDecoder.open(mLatinIME, script);
         }
         if (mIsPinyinMode != enabled) {
             mIsPinyinMode = enabled;

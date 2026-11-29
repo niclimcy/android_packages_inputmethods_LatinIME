@@ -114,6 +114,7 @@ import com.android.inputmethod.latin.utils.SplitKeyboardUtils;
 import com.android.inputmethod.latin.utils.StatsUtilsManager;
 import com.android.inputmethod.latin.utils.SubtypeLocaleUtils;
 import com.android.inputmethod.latin.utils.ViewLayoutUtils;
+import com.android.inputmethod.pinyin.PinyinModelManager;
 
 import java.io.FileDescriptor;
 import java.io.PrintWriter;
@@ -1155,9 +1156,8 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     }
 
     private void updatePinyinMode() {
-        final Locale locale = mRichImm.getCurrentSubtypeLocale();
-        final boolean isPinyin = locale != null && "zh".equals(locale.getLanguage());
-        mInputLogic.setPinyinMode(isPinyin);
+        mInputLogic.setPinyinScript(
+                PinyinModelManager.getScript(mRichImm.getCurrentSubtypeLocale()));
     }
 
     @Override

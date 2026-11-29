@@ -23,27 +23,27 @@ import java.io.File;
 
 /**
  * Owns the language-model lifecycle for the native decoder
- * ({@link PinyinDecoderService}). The model is a separate data file, not
- * bundled in the APK, so it can be installed and updated independently.
+ * ({@link PinyinDecoderService}). Models are installed by
+ * {@link PinyinModelManager}, not bundled in the APK.
  */
 public class PinyinDecoder {
     private static final String TAG = "PinyinDecoder";
-    private static final String MODEL_DIR = "pinyin";
-    private static final String MODEL_FILE = "zh_hans.dat";
 
     private boolean mInited;
+    private String mOpenPath;
+    private long mOpenModified;
 
-    /** Where the model is expected. */
-    public static File getModelFile(final Context context) {
-        return new File(new File(context.getFilesDir(), MODEL_DIR), MODEL_FILE);
-    }
-
-    /** Opens the installed model. Idempotent; false if no model is installed. */
-    public boolean open(final Context context) {
-        if (mInited) {
+    /**
+     * Opens the installed model for {@code script}, reopening if the script
+     * changed or the file was replaced. False if no model is installed.
+     */
+    public boolean open(final Context context, final String script) {
+        final File model = PinyinModelManager.getModelFile(context, script);
+        if (mInited && model.getAbsolutePath().equals(mOpenPath)
+                && model.lastModified() == mOpenModified) {
             return true;
         }
-        final File model = getModelFile(context);
+        close();
         if (!model.isFile()) {
             Log.w(TAG, "No Pinyin model at " + model);
             return false;
@@ -53,7 +53,10 @@ public class PinyinDecoder {
         } catch (UnsatisfiedLinkError e) {
             Log.e(TAG, "Pinyin native library not available", e);
         }
-        if (!mInited) {
+        if (mInited) {
+            mOpenPath = model.getAbsolutePath();
+            mOpenModified = model.lastModified();
+        } else {
             Log.e(TAG, "Failed to open Pinyin model " + model);
         }
         return mInited;
